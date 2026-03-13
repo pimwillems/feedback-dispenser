@@ -12,6 +12,8 @@ interface QueueResponse {
 }
 
 export default function TeacherPage() {
+  const [isUnlocked, setIsUnlocked] = useState(false);
+  const [loginTokenInput, setLoginTokenInput] = useState("dev-teacher-token");
   const [teacherToken, setTeacherToken] = useState("dev-teacher-token");
   const [queueId, setQueueId] = useState("ict-helpdesk");
   const [context, setContext] = useState("Databases support queue");
@@ -81,6 +83,39 @@ export default function TeacherPage() {
     if (response.ok) {
       setQueueState(payload.queue);
     }
+  }
+
+  function handleUnlock(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setTeacherToken(loginTokenInput.trim());
+    setIsUnlocked(true);
+    setStatusMessage("Teacher mode unlocked.");
+  }
+
+  if (!isUnlocked) {
+    return (
+      <main className="container">
+        <h1>Teacher admin</h1>
+        <div className="card teacher-login-card">
+          <p className="teacher-login-text">
+            This is a temporary login gate for teachers. Full authentication comes next.
+          </p>
+          <form className="teacher-login-form" onSubmit={handleUnlock}>
+            <label>
+              Teacher token
+              <input
+                type="password"
+                value={loginTokenInput}
+                onChange={(event) => setLoginTokenInput(event.target.value)}
+              />
+            </label>
+            <button className="button" type="submit" disabled={!loginTokenInput.trim()}>
+              Login as teacher
+            </button>
+          </form>
+        </div>
+      </main>
+    );
   }
 
   return (
